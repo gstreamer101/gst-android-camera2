@@ -13,6 +13,32 @@
         android:gravity="center"
         android:keepScreenOn="true" />
 
+    <!-- Phase 2 — STUDY_ROADMAP §12.5 — 녹화 토글 버튼 + 타이머 (overlay) -->
+    <Button
+        android:id="@+id/btn_record"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="32dp"
+        android:layout_marginEnd="16dp"
+        android:text="● REC"
+        android:textColor="#FF0000"
+        android:textSize="16sp"
+        android:padding="12dp"
+        android:background="#80000000" />
+
+    <TextView
+        android:id="@+id/txt_rec_timer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="40dp"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:background="#80000000"
+        android:padding="6dp"
+        android:visibility="invisible" />
+
     
     <FrameLayout
         android:layout_width="match_parent"

@@ -60,6 +60,20 @@ public class GstAhc implements Closeable, SurfaceHolder.Callback {
 
     private native void nativeSetAutoFocus(boolean enabled);
 
+    /* Phase 2 — STUDY_ROADMAP §12.4 (record toggle) */
+    private native void nativeStartRecord(String path);
+    private native void nativeStopRecord();
+
+    /** 녹화 시작 — record pipeline 으로 카메라 캡쳐, mp4 저장 시작. ANR 방지 위해 즉시 return. */
+    public void startRecord(String path) {
+        nativeStartRecord(path);
+    }
+
+    /** 녹화 정지 — EOS 보내고 즉시 return. 실제 mp4 finalize (moov 작성) 는 background thread 가 처리. */
+    public void stopRecord() {
+        nativeStopRecord();
+    }
+
     public enum Rotate {
         NONE,
         CLOCKWISE,

@@ -63,6 +63,22 @@ public class CameraActivity extends AppCompatActivity {
     private final Handler mHideHandler = new Handler();
     private SurfaceView surfaceView;
     private ImageButton playButton;
+
+    /* Phase 2 — STUDY_ROADMAP §12.4/12.5 (record toggle) */
+    private android.widget.Button btnRecord;
+    private android.widget.TextView txtRecTimer;
+    private boolean recording = false;
+    private long recordStartMs = 0L;
+    private final Handler timerHandler = new Handler();
+    private final Runnable timerTick = new Runnable() {
+        @Override
+        public void run() {
+            if (!recording) return;
+            long sec = (System.currentTimeMillis() - recordStartMs) / 1000L;
+            txtRecTimer.setText(String.format("REC %02d:%02d", sec / 60, sec % 60));
+            timerHandler.postDelayed(this, 500);
+        }
+    };
     private final Runnable mHidePart2Runnable = new Runnable() {
         @SuppressLint("InlinedApi")
         @Override
@@ -156,6 +172,41 @@ public class CameraActivity extends AppCompatActivity {
             public void onClick(View view) {
                 Log.d("CameraActivity", "clicked button");
                 gstAhc.togglePlay();
+            }
+        });
+
+        // Phase 2 — STUDY_ROADMAP §12.5: 녹화 토글 버튼 + 타이머
+        btnRecord = (android.widget.Button) findViewById(R.id.btn_record);
+        txtRecTimer = (android.widget.TextView) findViewById(R.id.txt_rec_timer);
+        btnRecord.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!recording) {
+                    java.text.SimpleDateFormat fmt =
+                            new java.text.SimpleDateFormat("yyyyMMdd_HHmmss",
+                                    java.util.Locale.US);
+                    String stamp = fmt.format(new java.util.Date());
+                    String path = getExternalFilesDir(android.os.Environment.DIRECTORY_MOVIES)
+                            + "/clip_" + stamp + ".mp4";
+                    Log.i("CameraActivity", "startRecord → " + path);
+                    gstAhc.startRecord(path);
+                    recording = true;
+                    btnRecord.setText("■ STOP");
+                    btnRecord.setTextColor(0xFFFFFF00); // 노랑 — recording 중
+                    recordStartMs = System.currentTimeMillis();
+                    txtRecTimer.setVisibility(View.VISIBLE);
+                    timerHandler.post(timerTick);
+                    /* Toast 제거 — Toast 가 SurfaceView 의 surface 재생성을
+                     * trigger 해서 vsink 의 native window 가 손실되는 문제 진단 중 */
+                } else {
+                    Log.i("CameraActivity", "stopRecord");
+                    gstAhc.stopRecord();
+                    recording = false;
+                    btnRecord.setText("● REC");
+                    btnRecord.setTextColor(0xFFFF0000); // 빨강 — idle
+                    timerHandler.removeCallbacks(timerTick);
+                    txtRecTimer.setVisibility(View.INVISIBLE);
+                }
             }
         });
 

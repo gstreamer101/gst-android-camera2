@@ -65,6 +65,7 @@ include $(GSTREAMER_NDK_BUILD_PATH)/plugins.mk
 GSTREAMER_PLUGINS         := $(GSTREAMER_PLUGINS_CORE) \
                              $(GSTREAMER_PLUGINS_PLAYBACK) \
                              $(GSTREAMER_PLUGINS_CODECS) \
+                             $(GSTREAMER_PLUGINS_CODECS_RESTRICTED) \
                              opengl
 
 # Needed for new versions of gstreamer
